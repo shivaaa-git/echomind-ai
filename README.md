@@ -6,10 +6,10 @@
 
 *Powered by Google Antigravity Cloud AI • Zero Local LLMs • Zero WhatsApp Ban Risk • Zero Auto-Send*
 
-[![Platform](https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon%20%7C%20Intel)-black?logo=apple)](https://github.com/shiva12140/echomind-ai)
-[![Python](https://img.shields.io/badge/python-3.9%2B%20(Stdlib%20Only)-blue?logo=python)](https://github.com/shiva12140/echomind-ai)
-[![AI Engine](https://img.shields.io/badge/AI-Google%20Antigravity%20Cloud-6366f1)](https://github.com/shiva12140/echomind-ai)
-[![Safety](https://img.shields.io/badge/Auto--Send-Strictly%20Disabled-10b981)](https://github.com/shiva12140/echomind-ai)
+[![Platform](https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon%20%7C%20Intel)-black?logo=apple)](https://github.com/shivaaa-git/echomind-ai)
+[![Python](https://img.shields.io/badge/python-3.9%2B%20(Stdlib%20Only)-blue?logo=python)](https://github.com/shivaaa-git/echomind-ai)
+[![AI Engine](https://img.shields.io/badge/AI-Google%20Antigravity%20Cloud-6366f1)](https://github.com/shivaaa-git/echomind-ai)
+[![Safety](https://img.shields.io/badge/Auto--Send-Strictly%20Disabled-10b981)](https://github.com/shivaaa-git/echomind-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -67,7 +67,7 @@ flowchart LR
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/shiva12140/echomind-ai.git
+git clone https://github.com/shivaaa-git/echomind-ai.git
 cd echomind-ai
 ```
 
