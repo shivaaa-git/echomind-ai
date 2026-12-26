@@ -1,65 +1,50 @@
-# ✨ EchoMind AI — Personal Messaging Copilot for macOS
+# EchoMind AI: User Guide
 
-> **Privacy-First • Antigravity Cloud AI • Zero Local LLM • Zero WhatsApp Ban Risk • Zero Auto-Send**
+Local-first macOS messaging copilot for drafting WhatsApp and Instagram replies without auto-sending.
 
-EchoMind AI is a lightweight personal messaging assistant for macOS. It learns **your exact texting style** from your own exported chats, watches WhatsApp Desktop passively in **read-only mode** for your allowlisted contacts (girlfriend, best friends, family), drafts replies in your authentic voice, copies them to your clipboard, and notifies you—while keeping you **100% in manual control** (`⌘V` + `Enter`).
+EchoMind builds a per-contact style and memory index from your exported chat archives, reads macOS WhatsApp Desktop storage in read-only mode for allowlisted contacts, copies generated reply drafts onto the clipboard, and leaves sending manually to you (`Cmd + V` then `Return`).
 
----
+## Quick Setup (macOS)
 
-## 🚀 Quick Setup (5 Minutes)
+### Prerequisites
+1. macOS (Apple Silicon or Intel) with Python 3.9+
+2. Local model bridge credentials (`ANTIGRAVITY_LS_ADDRESS`, `ANTIGRAVITY_CSRF_TOKEN`)
+3. WhatsApp Desktop for Mac (optional, only required for live passive drafting; Instagram and Quick Reply work without it)
 
-### Step 1: Prerequisites on Your Mac
-1. **Google Antigravity** installed & signed in (provides cloud Gemini intelligence with zero local models).
-2. **WhatsApp Desktop for Mac** installed & logged in (optional, needed for live passive auto-drafting; Quick Reply & Instagram work even without it).
-3. **Python 3** (standard on macOS; run `python3 --version` to confirm).
+### Install & Start
 
-### Step 2: Install & Launch via Antigravity
-1. Unzip this folder anywhere on your Mac (for example `~/EchoMindAI`).
-2. Open **Google Antigravity**, open this folder as your workspace, and send this message to Antigravity:
-   > *"Read AGENT_SETUP.md and run install + start EchoMind AI for me."*
-3. Antigravity will run:
-   - `./scripts/install.sh` (compiles your native `✨ EchoMind` Menu Bar icon and initializes your private local SQLite DB)
-   - `./scripts/start.sh --keep-awake` (starts the background watcher & dashboard on `http://127.0.0.1:8765`, and automatically connects Antigravity Cloud AI)
+```bash
+./scripts/install.sh
+./scripts/start.sh --keep-awake
+```
 
-### Step 3: Personalize in Dashboard (`http://127.0.0.1:8765`)
-1. Open **http://127.0.0.1:8765** in your browser.
-2. Go to **Contacts & Setup**:
-   - Confirm your name and your display name in WhatsApp/Instagram chat exports.
-   - Add your **Girlfriend** and **Friends** to the allowlist (if WhatsApp Desktop is installed on your Mac, pick their exact chat names from the dropdown!).
-   - Click **🧠 Memories** on a contact card to add real ground-truth context (for example: city/long-distance status, pet names you use, or topics to avoid).
-3. Go to **Import Chats**:
-   - Upload your WhatsApp chat export (`.zip` or `_chat.txt`) or Instagram export (`.json` / `.html`).
-   - EchoMind learns your vocabulary, Hinglish spellings, bubble cadence, and emoji habits automatically using Antigravity Cloud AI.
+- `./scripts/install.sh` compiles the Swift `EchoMindMenu` status bar binary and initializes the local SQLite database.
+- `./scripts/start.sh --keep-awake` starts the background watcher and local HTTP server at `http://127.0.0.1:8765`.
 
----
+### Dashboard Configuration (`http://127.0.0.1:8765`)
+1. Open **Contacts & Setup** to set your display name aliases and add allowlisted contacts (or pick chat names from WhatsApp Desktop).
+2. Add factual context notes under **Memories** for each contact if needed.
+3. Open **Import Chats** and upload a WhatsApp export (`.zip` or `_chat.txt`) or Instagram export (`.json` / `.html`).
 
-## ⚡ How Daily Auto-Drafting Works
+## How Drafting Works
 
-- **WhatsApp Desktop (Fully Automatic Passive Watcher):**
-  - Reads macOS `ChatStorage.sqlite` in **read-only (`?mode=ro`)** mode — zero unofficial APIs, zero Meta network requests, zero ban risk.
-  - Multi-message bursts are gathered for ~2 seconds and disentangled into short, separate bubbles.
-  - Drafts are saved to **Draft Inbox**, copied to your clipboard (`pbcopy`), and announced via macOS Notification.
-  - You switch to WhatsApp, hit **`⌘V`** to review, and press **`Enter`** yourself.
+- **WhatsApp Desktop (Passive Watcher):**
+  - Reads `ChatStorage.sqlite` with `?mode=ro` (no Meta API requests or browser automation).
+  - Debounces incoming bursts for ~2s, generates short separate bubbles, saves them to Draft Inbox, and stages one bubble at a time on your clipboard (`pbcopy`) with a macOS notification.
+- **Instagram DMs (Quick Reply):**
+  - Import your Instagram `message_1.json` or `.html` export so replies match your conversation history.
+  - Copy any incoming message, trigger Quick Reply (`Option + Shift + Space` or web UI), and paste the staged draft yourself.
 
-- **Instagram DMs (Zero-Risk Semi-Automatic):**
-  - Import your Instagram `message_1.json` / `.html` export so EchoMind learns how you talk to that person on IG.
-  - Copy any incoming DM, open the `✨ EchoMind` menu bar (`⌥ Shift Space`) or Dashboard, paste, and get your draft straight onto your clipboard.
+## Privacy & Safety Controls
 
----
+- **No Auto-Send:** `FailSafeController` blocks automated Return/send events at code level.
+- **Allowlist Only:** Only contacts explicitly enabled by you are monitored.
+- **Delete Per Contact:** Selecting **Forget** permanently deletes all local messages, memories, style notes, and drafts for that contact.
 
-## 🛡️ Built-In Safety Guarantees
+## Management Commands
 
-- **Zero Auto-Send:** Capability-level block prevents pressing Enter or sending any message automatically.
-- **Zero Local LLMs:** No Ollama, no PyTorch, no local model weights (~25 MB RAM idle).
-- **100% Allowlist Only:** Only contacts you explicitly add and enable are ever monitored or analyzed.
-- **Instant Forget:** Click **🗑 Forget** on any contact to permanently delete all locally stored messages, style profiles, memories, and drafts for that person.
-
----
-
-## 🛠️ Management Commands
-
-- **Install:** `./scripts/install.sh`
-- **Start (Recommended via Antigravity):** `./scripts/start.sh --keep-awake`
-- **Status:** `./scripts/status.sh`
-- **Stop:** `./scripts/stop.sh`
-- **Run Tests:** `python3 tests/run_tests.py`
+- Install: `./scripts/install.sh`
+- Start: `./scripts/start.sh --keep-awake`
+- Status: `./scripts/status.sh`
+- Stop: `./scripts/stop.sh`
+- Tests: `python3 -B tests/run_tests.py`
