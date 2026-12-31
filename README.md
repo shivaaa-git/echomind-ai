@@ -1,38 +1,19 @@
 # EchoMind AI
 
-Local-first macOS messaging copilot for drafting WhatsApp and Instagram replies without auto-sending.
+macOS background helper and local web dashboard (`127.0.0.1:8765`) for drafting WhatsApp and Instagram replies onto the clipboard without auto-sending.
 
-EchoMind watches local WhatsApp Desktop storage in read-only mode, pulls context from imported chat history stored in SQLite FTS5, and stages reply drafts onto the macOS clipboard one message at a time. No local model weights are loaded on disk and no UI automation clicks Send.
+Implemented with Python standard library modules (`sqlite3`, `http.server`, `urllib.request`, `subprocess`) plus a small Swift Cocoa menu bar agent (`EchoMindMenu`). No local LLM weights or third-party Python packages are required.
 
-## Key Capabilities
+## How It Works
 
-- **Local-First Draft Generation:** Reads `ChatStorage.sqlite` with `?mode=ro`, debounces incoming message bursts (2s), and queues clipboard drafts for allowlisted contacts. Draft generation uses a local Antigravity Language Server HTTP bridge (`ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) when running inside Antigravity and falls back to offline rule-based drafts otherwise.
-- **Instagram Archive Import:** Parses exported Instagram `.json` / `.html` archives (fixing Meta UTF-8 mojibake) for style calibration and quick replies via the web UI or `Option + Shift + Space`.
-- **Sequential Clipboard Queue:** Stages multi-line replies one bubble at a time (`1/N`, `2/N`) and advances after `Cmd + V` and `Enter` (~40ms WAL check or `Option + N` hotkey).
-- **Native macOS Menu Bar App:** Swift Cocoa/Carbon menu bar binary (`EchoMindMenu`) showing allowlisted contacts and queue state.
-- **Safety Controls:** `FailSafeController` blocks programmatic Enter/send actions in code, alongside one-click emergency stop and full per-contact SQLite cascade deletion.
+1. **Read-Only WhatsApp Watcher (`app/core/whatsapp_watcher.py`):** Opens `~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite` using `?mode=ro`, filters to allowlisted contacts, and debounces burst messages (~2s) before generating a draft.
+2. **Archive Importer & Search (`app/core/importer.py`, `app/core/memory.py`):** Parses WhatsApp `.txt`/`.zip` exports and Instagram `.json`/`.html` exports (fixing Meta latin1-UTF8 mojibake) into a local SQLite + FTS5 database at `~/Library/Application Support/EchoMindAI/echomind.db`.
+3. **Drafting & Fallback (`app/core/intelligence.py`, `app/core/reply_generator.py`):** Calls a local Antigravity Language Server HTTP+JSON endpoint (`ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) when running inside Antigravity, and falls back to offline rule-based drafting otherwise.
+4. **Manual Send Boundary (`app/core/security.py`):** Stages multi-line drafts onto the clipboard (`pbcopy`) one bubble at a time (`1/N` ... `N/N`). Programmatic Return/send actions are explicitly blocked in `FailSafeController`; you review, paste (`Cmd+V`), and press Enter yourself.
 
-## Architecture
+## Running on macOS
 
-```mermaid
-flowchart LR
-    WA["WhatsApp Desktop (ChatStorage.sqlite read-only)"] -->|Allowlist watch| W["Burst Debouncer & Context Puller"]
-    EXP["Chat Archives (.zip / .txt / .json / .html)"] -->|Importer & UTF-8 fix| DB["SQLite + FTS5 (echomind.db)"]
-    W --> RG["Reply Generator"]
-    DB -->|Memories & Examples| RG
-    RG <-->|HTTP+JSON| AI["Gemini Flash Bridge"]
-    RG --> SAFE["FailSafeController (No Auto-Send)"]
-    SAFE -->|pbcopy & notification| CLIP["macOS Clipboard"]
-    SAFE --> UI["Web UI & Menu Bar"]
-```
-
-## Quick Start (macOS)
-
-### Prerequisites
-- macOS (Apple Silicon or Intel) with Python 3.9+
-- WhatsApp Desktop for Mac (optional, only required for live passive watching)
-
-### Install & Run
+Requires macOS (Apple Silicon or Intel), Python 3.9+, Swift CLI tools (`swiftc` for the menu bar binary), and Full Disk Access for your terminal if reading live WhatsApp `ChatStorage.sqlite` (optional — Quick Reply and archive import work without it).
 
 ```bash
 git clone https://github.com/shivaaa-git/echomind-ai.git
@@ -41,49 +22,16 @@ cd echomind-ai
 ./scripts/start.sh --keep-awake
 ```
 
-Open `http://127.0.0.1:8765` to set your chat aliases, allowlisted contacts, relationship notes, and chat exports.
+Service controls: `./scripts/status.sh`, `./scripts/stop.sh`, and `./scripts/uninstall.sh`. More setup and macOS Gatekeeper notes live in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-## Project Structure
+## Running Tests
 
-```text
-echomind-ai/
-├── main.py                      # Entrypoint (DB init, passive watcher, HTTP server)
-├── AGENT_SETUP.md               # Automated setup reference
-├── app/
-│   ├── core/
-│   │   ├── config.py            # Portable paths & security flags
-│   │   ├── database.py          # SQLite schema, FTS5 search & cascade wipe
-│   │   ├── intelligence.py      # Model HTTP+JSON bridge
-│   │   ├── importer.py          # WhatsApp TXT/ZIP & Instagram JSON/HTML parsers
-│   │   ├── style_engine.py      # Style calibration stats & prompt tuning
-│   │   ├── memory.py            # Relationship notes, FTS5 & approved examples
-│   │   ├── reply_generator.py   # Multi-bubble reply draft engine
-│   │   ├── whatsapp_watcher.py  # Read-only WhatsApp Desktop burst watcher
-│   │   ├── security.py          # Zero-auto-send enforcement & input sanitizer
-│   │   └── reports.py           # Daily communication summaries
-│   └── ui/
-│       ├── server.py            # Threaded stdlib HTTP server & REST API (:8765)
-│       ├── static/              # Web Dashboard (HTML/CSS/JS)
-│       └── menubar/             # Native macOS Swift status bar app
-├── scripts/                     # install.sh, start.sh, stop.sh, status.sh, uninstall.sh
-├── docs/                        # Setup & troubleshooting docs
-└── tests/                       # Isolated temp-DB test suite
+The unit suite sets `ECHOMIND_DB_PATH` to a temporary directory and mocks `pbcopy`:
+
+```bash
+python3 -B tests/run_tests.py
 ```
 
-## Management & Testing
+## License
 
-| Action | Command |
-| :--- | :--- |
-| Start copilot (keep Mac awake) | `./scripts/start.sh --keep-awake` |
-| Check status | `./scripts/status.sh` |
-| Stop server and menu bar | `./scripts/stop.sh` |
-| Run test suite | `python3 -B tests/run_tests.py` |
-| Remove local app data | `./scripts/uninstall.sh` |
-
-See [docs/README.md](docs/README.md) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for troubleshooting notes.
-
-## Privacy & License
-
-- Zero third-party Python dependencies (Python stdlib + native macOS Cocoa).
-- Local chat archives and drafts stay in `~/Library/Application Support/EchoMindAI/echomind.db` (gitignored).
-- Distributed under the [MIT License](LICENSE).
+MIT License. See [LICENSE](LICENSE).
