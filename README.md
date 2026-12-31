@@ -6,7 +6,7 @@ EchoMind watches local WhatsApp Desktop storage in read-only mode, pulls context
 
 ## Key Capabilities
 
-- **Passive WhatsApp Drafting:** Reads `ChatStorage.sqlite` with `?mode=ro`, debounces incoming message bursts (2s), and queues clipboard drafts for allowlisted contacts.
+- **Local-First Draft Generation:** Reads `ChatStorage.sqlite` with `?mode=ro`, debounces incoming message bursts (2s), and queues clipboard drafts for allowlisted contacts. Draft generation uses a local Antigravity Language Server HTTP bridge (`ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) when running inside Antigravity and falls back to offline rule-based drafts otherwise.
 - **Instagram Archive Import:** Parses exported Instagram `.json` / `.html` archives (fixing Meta UTF-8 mojibake) for style calibration and quick replies via the web UI or `Option + Shift + Space`.
 - **Sequential Clipboard Queue:** Stages multi-line replies one bubble at a time (`1/N`, `2/N`) and advances after `Cmd + V` and `Enter` (~40ms WAL check or `Option + N` hotkey).
 - **Native macOS Menu Bar App:** Swift Cocoa/Carbon menu bar binary (`EchoMindMenu`) showing allowlisted contacts and queue state.
