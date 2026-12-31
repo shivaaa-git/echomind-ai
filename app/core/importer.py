@@ -132,7 +132,7 @@ class ChatImporter:
         elif lower.endswith(".json"):
             data = json.loads(raw_bytes.decode("utf-8", errors="ignore"))
             return cls.parse_and_store_instagram_data(data, contact_id, my_name_hint)
-        elif lower.endswith(".html") or lower.endswith(".htm"):
+        elif lower.endswith((".html", ".htm")):
             return cls.parse_and_store_instagram_html(raw_bytes.decode("utf-8", errors="ignore"), contact_id, my_name_hint)
         else:
             return cls.parse_and_store_whatsapp_text(raw_bytes.decode("utf-8", errors="ignore"), contact_id, my_name_hint)

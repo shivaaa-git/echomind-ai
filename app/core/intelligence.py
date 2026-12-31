@@ -1,7 +1,6 @@
 """
 EchoMind AI Antigravity Intelligence Bridge
-Leverages Google Antigravity's existing cloud AI infrastructure (Gemini Flash).
-Ultra-fast (1-2s), zero local models.
+Queries the local Antigravity Language Server Connect HTTP+JSON API when available.
 """
 import json
 import time

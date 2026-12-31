@@ -49,8 +49,8 @@ class StyleEngine:
         # Word Length Statistics
         lens = [len(m.split()) for m in messages]
         avg_words = round(sum(lens) / max(1, total_msgs), 2)
-        pct_short = round((sum(1 for l in lens if l <= 3) / max(1, total_msgs)) * 100, 1)
-        pct_medium = round((sum(1 for l in lens if l <= 6) / max(1, total_msgs)) * 100, 1)
+        pct_short = round((sum(1 for length in lens if length <= 3) / max(1, total_msgs)) * 100, 1)
+        pct_medium = round((sum(1 for length in lens if length <= 6) / max(1, total_msgs)) * 100, 1)
 
         # Emoji Frequencies
         all_text = " ".join(messages)

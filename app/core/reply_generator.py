@@ -135,7 +135,7 @@ class ReplyGenerator:
 
         # 2. Retrieve conversation history (prefer live WhatsApp context, else imported chats)
         if live_context:
-            context_lines = [l.strip() for l in live_context.splitlines() if l.strip()]
+            context_lines = [line.strip() for line in live_context.splitlines() if line.strip()]
             history_text = "\n".join(context_lines[-20:])
         else:
             recent_history = MemoryEngine.get_recent_context(contact_id, limit=18)

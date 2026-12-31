@@ -3,7 +3,6 @@ WhatsApp Watcher & Sequential Bubble Queue Tests
 Uses a patched clipboard helper and isolated watcher instance — zero real DB or clipboard side effects.
 """
 import sqlite3
-import time
 import unittest
 import sys
 from pathlib import Path

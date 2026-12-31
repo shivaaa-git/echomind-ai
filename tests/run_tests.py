@@ -17,9 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
 def main():
-    print("=" * 60)
-    print("🧪 Running EchoMind AI Automated Test Suite (Isolated DB)")
-    print("=" * 60)
+    print("Running EchoMind AI test suite (isolated temp DB)...")
 
     try:
         loader = unittest.TestLoader()
@@ -28,14 +26,11 @@ def main():
         runner = unittest.TextTestRunner(verbosity=2)
         result = runner.run(suite)
 
-        print("\n" + "=" * 60)
         if result.wasSuccessful():
-            print(f"✅ ALL {result.testsRun} TESTS PASSED SUCCESSFULLY!")
-            print("=" * 60)
+            print(f"All {result.testsRun} tests passed.")
             sys.exit(0)
         else:
-            print(f"❌ {len(result.failures)} FAILURES, {len(result.errors)} ERRORS.")
-            print("=" * 60)
+            print(f"{len(result.failures)} failures, {len(result.errors)} errors.")
             sys.exit(1)
     finally:
         shutil.rmtree(TEMP_DIR, ignore_errors=True)

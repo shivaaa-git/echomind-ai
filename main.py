@@ -14,18 +14,10 @@ from app.ui.server import run_server
 
 
 def main():
-    print("=" * 60)
-    print("✨ EchoMind AI — Personal Messaging Intelligence Copilot")
-    print("✨ Antigravity Cloud Native • 0 MB Local Model • Zero Auto-Send")
-    print("=" * 60)
+    print("EchoMind AI starting on http://127.0.0.1:8765 (read-only watcher, no auto-send)")
 
-    # 1. Initialize clean SQLite schema
     init_db()
-
-    # 2. Start Passive WhatsApp Local Database Watcher (Zero Ban Risk)
     whatsapp_watcher.start()
-
-    # 3. Launch Web Dashboard
     run_server()
 
 

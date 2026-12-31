@@ -5,13 +5,13 @@ Enforces zero autonomous sends, prompt injection protection, and emergency stop.
 import re
 import subprocess
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 logger = logging.getLogger("echomind.security")
 
 class ProhibitedActionException(Exception):
     """Raised if any component attempts an autonomous send or unpermitted action."""
-    pass
+
 
 class FailSafeController:
     """
@@ -86,13 +86,13 @@ class FailSafeController:
         """
         if not self.is_operational:
             return {"success": False, "reason": "System is paused or in emergency stop."}
-        
+
         # Verify active application
         try:
             script = 'tell application "System Events" to get name of first application process whose frontmost is true'
             res = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, check=True)
             active_app = res.stdout.strip().lower()
-        except Exception as e:
+        except Exception:
             # Fallback to clipboard
             self.copy_to_clipboard(text)
             return {"success": True, "method": "clipboard_fallback", "message": "Copied to clipboard (could not verify active window)."}
@@ -104,7 +104,7 @@ class FailSafeController:
             subprocess.run(["osascript", "-e", paste_script], check=True)
             self.log_event("DRAFT_INSERTED", f"Pasted draft into {active_app} without submission.")
             return {"success": True, "method": "inserted", "target_app": active_app, "message": "Draft inserted into textbox. Review and send manually."}
-        except Exception as e:
+        except Exception:
             return {"success": True, "method": "clipboard", "message": "Draft copied to clipboard. Paste into your chat."}
 
 # Global singleton
